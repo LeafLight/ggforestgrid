@@ -1,5 +1,9 @@
 # ggforestgrid
 
+[![R-CMD-check](https://github.com/LeafLight/ggforestgrid/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/LeafLight/ggforestgrid/actions/workflows/R-CMD-check.yaml)
+[![testthat](https://github.com/LeafLight/ggforestgrid/actions/workflows/testthat.yaml/badge.svg)](https://github.com/LeafLight/ggforestgrid/actions/workflows/testthat.yaml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 `ggforestgrid` builds table-aligned, multi-panel forest plots from a single
 long-format data frame. Row labels, metadata colour bars, forest panels, and
 statistics columns are assembled as one `grid`/`gtable` graphic.
