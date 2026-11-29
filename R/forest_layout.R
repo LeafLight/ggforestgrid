@@ -22,7 +22,7 @@ make_bar_grob <- function(rows, colors, border_color, inset = 0) {
       y = grid::unit(ys[[i]], "npc"),
       width = grid::unit(1 - inset * 2, "npc"),
       height = grid::unit((1 - inset * 2) / n, "npc"),
-      gp = grid::gpar(fill = unname(colors[[rows[[i]]]]), col = border_color, lwd = 0.8)
+      gp = grid::gpar(fill = unname(colors[[rows[[i]]]]), col = border_color, lwd = 2)
     )
   })
   do.call(grid::grobTree, children)

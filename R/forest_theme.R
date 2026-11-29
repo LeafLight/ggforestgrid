@@ -14,7 +14,7 @@
 #' @return A list suitable for `forest_grid(theme = ...)`.
 #' @export
 forest_grid_theme <- function(
-    base_size = 12,
+    base_size = 13,
     base_family = "",
     text_color = "#111111",
     grid_color = "#E6E6E6",
@@ -92,7 +92,7 @@ make_header_grob <- function(label, fill, color, width, height, fontsize, family
         y = grid::unit(y, "npc"),
         width = grid::unit(header_width, "in"),
         height = grid::unit(box_height, "in"),
-        gp = grid::gpar(fill = box_fill, col = border_color, lwd = 1.1)
+        gp = grid::gpar(fill = box_fill, col = border_color, lwd = 2)
       ),
       grid::textGrob(
         text,

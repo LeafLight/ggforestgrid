@@ -5,7 +5,7 @@
 \title{Theme settings for \code{forest_grid()}}
 \usage{
 forest_grid_theme(
-  base_size = 12,
+  base_size = 13,
   base_family = "",
   text_color = "#111111",
   grid_color = "#E6E6E6",
