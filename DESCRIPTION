@@ -1,0 +1,29 @@
+Package: ggforestgrid
+Title: Table-Aligned Multi-Panel Forest Plots with 'ggplot2'
+Version: 0.1.0
+Authors@R: person("ggforestgrid", "Authors", email = "ggforestgrid@example.org", role = c("aut", "cre"))
+Author: ggforestgrid Authors [aut, cre]
+Maintainer: ggforestgrid Authors <ggforestgrid@example.org>
+Description: Builds publication-oriented, table-aligned forest plots from a
+    standard long-format data frame. The package combines 'ggplot2', 'grid',
+    and 'gtable' components so row labels, metadata bars, forest panels, and
+    statistics columns remain aligned while each panel can use its own scale.
+License: MIT + file LICENSE
+Depends:
+    R (>= 4.1.0)
+Imports:
+    ggplot2 (>= 3.4.0),
+    grid,
+    gtable
+Suggests:
+    knitr,
+    ragg,
+    rmarkdown,
+    roxygen2,
+    svglite,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3

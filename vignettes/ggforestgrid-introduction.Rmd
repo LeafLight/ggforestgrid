@@ -1,0 +1,81 @@
+---
+title: "Table-aligned forest plots with ggforestgrid"
+author: "ggforestgrid authors"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Table-aligned forest plots with ggforestgrid}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 10,
+  fig.height = 4.5
+)
+```
+
+## Overview
+
+`ggforestgrid` accepts a long-format data frame and assembles row labels,
+metadata bars, one or more forest panels, and statistics columns into one
+aligned grid graphic.
+
+```{r example}
+library(ggforestgrid)
+data(example_forest_data)
+data(example_forest_colors)
+
+p <- forest_grid(
+  example_forest_data,
+  colors = example_forest_colors,
+  reference = 1
+)
+print(p)
+```
+
+The row order is taken from the factor levels when the row column is a factor;
+otherwise first appearance is used. The same rule applies to facets and the
+optional index column.
+
+## Independent scales
+
+Every facet/index combination is a separately built ggplot2 panel. Therefore
+`x_scales = "free"` allows each panel to choose a suitable range. A common
+range can be requested with `x_scales = "fixed"`, or supplied explicitly:
+
+```{r scales, eval=FALSE}
+forest_grid(
+  example_forest_data,
+  colors = example_forest_colors,
+  x_scales = "fixed",
+  x_limits = c(0, 4),
+  x_breaks = 0:4
+)
+```
+
+## A second grouping dimension
+
+When `index` is supplied, the layout expands to a facet-by-index grid while
+retaining one shared row-label column and one shared metadata bar:
+
+```{r advanced, eval=FALSE}
+advanced <- example_forest_data[rep(seq_len(nrow(example_forest_data)), 2), ]
+advanced$model <- rep(c("Model A", "Model B"), each = nrow(example_forest_data))
+forest_grid(advanced, index = "model", colors = example_forest_colors)
+```
+
+## Export
+
+Because the result is a grid grob, standard device output works directly:
+
+```{r export, eval=FALSE}
+ggplot2::ggsave(
+  "forest_plot.tiff", p, width = 12, height = 6, units = "in",
+  dpi = 300, compression = "lzw", bg = "white"
+)
+ggplot2::ggsave("forest_plot.pdf", p, width = 12, height = 6, units = "in")
+ggplot2::ggsave("forest_plot.svg", p, width = 12, height = 6, units = "in")
+```
