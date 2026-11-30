@@ -3,5 +3,6 @@
 S3method(print,ggforestgrid)
 export(forest_grid)
 export(forest_grid_header_palettes)
+export(forest_grid_height)
 export(forest_grid_palettes)
 export(forest_grid_theme)

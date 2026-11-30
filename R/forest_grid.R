@@ -56,6 +56,12 @@
 #'   inches.
 #' @param row_spacing Spacing between metadata-bar cells, in npc units. Use
 #'   zero for a continuous bar.
+#' @param row_compression Relative compression of the vertical row positions.
+#'   `1` uses the full panel height; smaller values bring rows toward the
+#'   centre while leaving balanced top and bottom space.
+#' @param compress_frame Whether the recommended export height from
+#'   [forest_grid_height()] should shrink with `row_compression`; defaults to
+#'   `TRUE`.
 #' @param show_ci Whether to draw confidence intervals.
 #' @param show_values Whether to draw the aligned statistics text.
 #' @param digits Number of decimal places in statistics text.
@@ -112,6 +118,8 @@ forest_grid <- function(
     statistics_gap = 0.16,
     row_bar_gap = 0.12,
     row_spacing = 0,
+    row_compression = 0.70,
+    compress_frame = TRUE,
     digits = 2,
     stat_label = "OR (95% CI)",
     stat_format = NULL,
@@ -145,6 +153,12 @@ forest_grid <- function(
   if (!is.numeric(axis_fontsize) || length(axis_fontsize) != 1L || axis_fontsize <= 0) stop("`axis_fontsize` must be positive.", call. = FALSE)
   if (!is.numeric(axis_tick_length) || length(axis_tick_length) != 1L || axis_tick_length <= 0) stop("`axis_tick_length` must be positive.", call. = FALSE)
   if (!is.numeric(row_spacing) || length(row_spacing) != 1L || row_spacing < 0 || row_spacing >= 0.5) stop("`row_spacing` must be in [0, 0.5).", call. = FALSE)
+  if (!is.numeric(row_compression) || length(row_compression) != 1L || is.na(row_compression) || !is.finite(row_compression) || row_compression <= 0 || row_compression > 1) {
+    stop("`row_compression` must be greater than 0 and less than or equal to 1.", call. = FALSE)
+  }
+  if (!is.logical(compress_frame) || length(compress_frame) != 1L || is.na(compress_frame)) {
+    stop("`compress_frame` must be TRUE or FALSE.", call. = FALSE)
+  }
   if (!is.numeric(row_bar_gap) || length(row_bar_gap) != 1L || row_bar_gap < 0 || !is.finite(row_bar_gap)) stop("`row_bar_gap` must be a non-negative finite number.", call. = FALSE)
   if (!is.numeric(row_fontsize) || length(row_fontsize) != 1L || row_fontsize <= 0) stop("`row_fontsize` must be positive.", call. = FALSE)
   if (!is.character(row_fontface) || length(row_fontface) != 1L || is.na(row_fontface) || !nzchar(row_fontface)) stop("`row_fontface` must be one non-empty character value.", call. = FALSE)
@@ -182,6 +196,7 @@ forest_grid <- function(
   } else if (!is.null(x_labels) && !is.character(x_labels)) stop("`x_labels` must be character or a named list of character vectors.", call. = FALSE)
   row_colours_for_plot <- stats::setNames(rep("#4D4D4D", length(rows)), rev(rows))
   panel_specs <- list()
+  layout_row_compression <- if (compress_frame) 1 else row_compression
   panel_pairs <- if (is.null(index)) {
     data.frame(facet = facets, index = NA_character_, stringsAsFactors = FALSE)
   } else {
@@ -203,7 +218,7 @@ forest_grid <- function(
       cap_width, theme_info$ggplot_theme, theme_info$border_color,
       theme_info$grid_color, theme_info$axis_color, theme_info$base_size,
       theme_info$base_family, row_colors, panel_border_width, axis_tick_width,
-      axis_fontsize, axis_tick_length
+      axis_fontsize, axis_tick_length, layout_row_compression
     )
     extracted <- extract_panel_grobs(plot)
     header_key <- as.character(f)
@@ -213,7 +228,8 @@ forest_grid <- function(
     index_header_fill_i <- if (is.null(index)) NULL else unname(index_header_palette_values[[idx]])
     statistics <- make_statistics_grob(
       subset_data, rows, row, estimate, lower, upper, digits, stat_format,
-      row_fontsize, theme_info$base_family, theme_info$text_color, show_values
+      row_fontsize, theme_info$base_family, theme_info$text_color, show_values,
+      layout_row_compression
     )
     panel_specs[[i]] <- list(
       panel = extracted$panel,
@@ -251,8 +267,11 @@ forest_grid <- function(
     ))
   }, numeric(1)))
   label_width <- grid::unit(max(0.8, label_width_in) + 0.18, "in")
-  label_grob <- make_row_label_grob(rows, row_fontsize, theme_info$base_family, theme_info$text_color, row_fontface)
-  bar_grob <- make_bar_grob(rows, row_colors, theme_info$border_color, row_spacing)
+  label_grob <- make_row_label_grob(
+    rows, row_fontsize, theme_info$base_family, theme_info$text_color, row_fontface,
+    row_compression = layout_row_compression
+  )
+  bar_grob <- make_bar_grob(rows, row_colors, theme_info$border_color, row_spacing, layout_row_compression)
   result <- assemble_forest_gtable(
     rows, row_colors, panel_specs, label_grob, bar_grob, label_width, row_bar_gap, bar_width,
     gap_width = statistics_gap, header_height = grid::unit(header_height_in, "in"),
@@ -266,7 +285,9 @@ forest_grid <- function(
     estimate = estimate, lower = lower, upper = upper,
     rows = rows, facets = facets, indexes = indexes,
     x_scales = x_scales, reference = reference, digits = digits,
-    show_ci = show_ci, show_values = show_values
+    show_ci = show_ci, show_values = show_values,
+    row_compression = row_compression,
+    compress_frame = compress_frame
   )
   result
 }

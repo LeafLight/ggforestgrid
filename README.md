@@ -8,21 +8,25 @@
 long-format data frame. Row labels, metadata colour bars, forest panels, and
 statistics columns are assembled as one `grid`/`gtable` graphic.
 
-![Synthetic ggforestgrid example](man/figures/README-example.png)
+## Examples
 
-The figure above is generated from synthetic data included in this README. Its
-labels, outcomes, model names, and values are independent of any reference
-figure.
+All figures below use synthetic labels and values that are independent of any
+reference figure.
 
-### Alternative layouts
+### Two facets with near-square frames
 
-Two columns with wider, approximately square forest frames:
+![Two-facet layout with near-square frames](man/figures/README-example-two-column.png)
 
-![Two-column layout with near-square frames](man/figures/README-example-two-column.png)
+### Multiple facets and col-meta panels
 
-Several facets arranged as a compact multi-column figure:
+![Multiple facets and col-meta panels](man/figures/README-example-multi-column.png)
 
-![Multi-column forest plot layout](man/figures/README-example-multi-column.png)
+### A slightly extreme layout
+
+This example uses four facets and three col-meta levels, with one facet ×
+col-meta combination intentionally missing. The empty panel remains aligned.
+
+![Slightly extreme multi-panel layout](man/figures/README-example.png)
 
 ## Installation
 
@@ -48,12 +52,12 @@ three numeric columns for the estimate and confidence limits:
 library(ggforestgrid)
 
 dat <- data.frame(
-  rowname = c("Low exposure", "Intermediate exposure",
-              "High exposure", "Reference group"),
-  facet = "Event-free survival",
-  estimate = c(0.62, 0.93, 1.48, 1.00),
-  lower = c(0.45, 0.67, 1.07, NA),
-  upper = c(0.86, 1.25, 2.04, NA)
+  rowname = c("Low exposure group", "Intermediate exposure group",
+              "High exposure group", "Reference group"),
+  facet = "Safety",
+  estimate = c(0.71, 0.97, 1.36, 1.00),
+  lower = c(0.54, 0.74, 1.08, NA),
+  upper = c(0.94, 1.28, 1.78, NA)
 )
 
 p <- forest_grid(dat, reference = 1)
@@ -66,15 +70,15 @@ otherwise first appearance is used.
 
 ## Facets and a second grouping dimension
 
-Add an `index` column when every outcome should contain multiple aligned
-subpanels. The following example uses the same synthetic design as the figure
-above, while generating the values programmatically:
+Add an `index` column when every facet should contain multiple aligned
+subpanels. The following example generates a related synthetic design
+programmatically:
 
 ```r
-rows <- c("Low exposure", "Intermediate exposure",
-          "High exposure", "Reference group")
-facets <- c("Event-free survival", "Hospital readmission")
-models <- c("Unadjusted", "Adjusted")
+rows <- c("Low exposure group", "Intermediate exposure group",
+          "High exposure group", "Reference group")
+facets <- c("Safety", "Recovery", "Composite")
+models <- c("Primary", "Sensitivity")
 
 dat <- expand.grid(
   rowname = rows,
@@ -85,14 +89,13 @@ dat <- expand.grid(
 )
 
 base_est <- c(
-  "Low exposure" = 0.62,
-  "Intermediate exposure" = 0.93,
-  "High exposure" = 1.48,
+  "Low exposure group" = 0.68,
+  "Intermediate exposure group" = 0.91,
+  "High exposure group" = 1.42,
   "Reference group" = 1
 )
-facet_mult <- c("Event-free survival" = 1.18,
-                "Hospital readmission" = 0.86)
-model_mult <- c("Unadjusted" = 1, "Adjusted" = 1.13)
+facet_mult <- c("Safety" = 1.00, "Recovery" = 0.86, "Composite" = 1.18)
+model_mult <- c("Primary" = 1, "Sensitivity" = 1.12)
 
 dat$estimate <- base_est[dat$rowname] * facet_mult[dat$facet] * model_mult[dat$model]
 dat$estimate[dat$rowname == "Reference group"] <- 1
@@ -126,6 +129,10 @@ Common layout controls include:
 
 - `panel_width` and `statistics_width` for panel and text-column widths;
 - `statistics_gap` for equal spacing around statistics columns;
+- `row_compression` for reducing vertical distance between rows while keeping
+  balanced space inside the frame;
+- `compress_frame` (default `TRUE`) and `forest_grid_height()` for shrinking
+  the frame and export canvas together;
 - `header_inset` and `header_offset` for relative header spacing;
 - `panel_border_width`, `axis_tick_width`, and `axis_tick_length` for frame and
   tick styling;
@@ -160,6 +167,23 @@ ggplot2::ggsave(
 
 For many facets, set the output dimensions explicitly. `ggsave()` does not
 automatically infer the ideal page size from the number of panels.
+
+To compress both the rows and the frame, calculate a matching export height:
+
+```r
+p_compact <- forest_grid(
+  dat,
+  row_compression = 0.6,
+  compress_frame = TRUE
+)
+
+ggplot2::ggsave(
+  "forest_compact.png", p_compact,
+  width = 8,
+  height = forest_grid_height(p_compact, height = 5.6),
+  units = "in"
+)
+```
 
 ## Development
 

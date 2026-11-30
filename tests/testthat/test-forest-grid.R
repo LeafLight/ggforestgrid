@@ -74,6 +74,25 @@ test_that("header spacing accepts relative grid units", {
   ))
 })
 
+test_that("row compression is stored and validated", {
+  p_default <- forest_grid(example_forest_data)
+  expect_equal(p_default$forest_grid$row_compression, 0.7)
+  p <- forest_grid(example_forest_data, row_compression = 0.9)
+  expect_equal(p$forest_grid$row_compression, 0.9)
+  expect_error(forest_grid(example_forest_data, row_compression = 0), "greater than 0")
+  expect_error(forest_grid(example_forest_data, row_compression = 1.1), "less than or equal to 1")
+})
+
+test_that("compressed frames provide a matching export height", {
+  p_default <- forest_grid(example_forest_data)
+  expect_true(p_default$forest_grid$compress_frame)
+  expect_lt(forest_grid_height(p_default, height = 5.6), 5.6)
+  p <- forest_grid(example_forest_data, row_compression = 0.6, compress_frame = TRUE)
+  expect_lt(forest_grid_height(p, height = 5.6), 5.6)
+  expect_equal(forest_grid_height(forest_grid(example_forest_data, compress_frame = FALSE), height = 5.6), 5.6)
+  expect_error(forest_grid(example_forest_data, compress_frame = NA), "TRUE or FALSE")
+})
+
 test_that("invalid and incomplete data fail clearly", {
   bad <- example_forest_data
   bad$lower[1] <- NA_real_

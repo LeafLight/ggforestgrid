@@ -40,6 +40,8 @@ forest_grid(
   statistics_gap = 0.16,
   row_bar_gap = 0.12,
   row_spacing = 0,
+  row_compression = 0.7,
+  compress_frame = TRUE,
   digits = 2,
   stat_label = "OR (95\% CI)",
   stat_format = NULL,
@@ -139,6 +141,14 @@ inches.}
 
 \item{row_spacing}{Spacing between metadata-bar cells, in npc units. Use
 zero for a continuous bar.}
+
+\item{row_compression}{Relative compression of the vertical row positions.
+\code{1} uses the full panel height; smaller values bring rows toward the
+centre while leaving balanced top and bottom space.}
+
+\item{compress_frame}{Whether the recommended export height from
+\code{\link[=forest_grid_height]{forest_grid_height()}} should shrink with \code{row_compression}; defaults to
+\code{TRUE}.}
 
 \item{digits}{Number of decimal places in statistics text.}
 

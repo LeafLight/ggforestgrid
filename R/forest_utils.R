@@ -4,6 +4,36 @@
   if (is.null(x)) y else x
 }
 
+#' Calculate an export height for a compressed forest grid
+#'
+#' When `compress_frame = TRUE`, use this helper to reduce the output canvas
+#' while preserving the fixed header, gap, and axis components. The body and
+#' the frame then shrink with `row_compression` instead of leaving extra blank
+#' space around the compressed rows.
+#'
+#' @param plot A `ggforestgrid` object returned by [forest_grid()].
+#' @param height Reference output height in inches before compression.
+#' @return One numeric height in inches.
+#' @export
+forest_grid_height <- function(plot, height = 7) {
+  if (!inherits(plot, "ggforestgrid")) {
+    stop("`plot` must be a `ggforestgrid` object.", call. = FALSE)
+  }
+  if (!is.numeric(height) || length(height) != 1L || is.na(height) || !is.finite(height) || height <= 0) {
+    stop("`height` must be one positive finite number in inches.", call. = FALSE)
+  }
+  if (!isTRUE(plot$forest_grid$compress_frame)) return(as.numeric(height))
+  fixed_height <- grid::convertHeight(
+    sum(plot$heights[c(1L, 2L, 4L)]),
+    "in",
+    valueOnly = TRUE
+  )
+  if (height <= fixed_height) {
+    stop("`height` must exceed the fixed header, gap, and axis height.", call. = FALSE)
+  }
+  fixed_height + (height - fixed_height) * plot$forest_grid$row_compression
+}
+
 utils::globalVariables(".data")
 
 as_column_name <- function(x, arg) {

@@ -1,6 +1,13 @@
-make_row_label_grob <- function(rows, fontsize, family, color, fontface = "bold", hjust = 1, lineheight = 1.05) {
+row_grob_positions <- function(rows, compression = 1) {
   n <- length(rows)
-  ys <- (rev(seq_len(n)) - 0.5) / n
+  base <- (rev(seq_len(n)) - 0.5) / n
+  stats::setNames(0.5 + (base - 0.5) * compression, rows)
+}
+
+make_row_label_grob <- function(rows, fontsize, family, color, fontface = "bold", hjust = 1,
+                                lineheight = 1.05, row_compression = 1) {
+  n <- length(rows)
+  ys <- unname(row_grob_positions(rows, row_compression))
   children <- lapply(seq_along(rows), function(i) {
     grid::textGrob(
       rows[[i]],
@@ -13,15 +20,15 @@ make_row_label_grob <- function(rows, fontsize, family, color, fontface = "bold"
   do.call(grid::grobTree, children)
 }
 
-make_bar_grob <- function(rows, colors, border_color, inset = 0) {
+make_bar_grob <- function(rows, colors, border_color, inset = 0, row_compression = 1) {
   n <- length(rows)
-  ys <- (rev(seq_len(n)) - 0.5) / n
+  ys <- unname(row_grob_positions(rows, row_compression))
   children <- lapply(seq_along(rows), function(i) {
     grid::rectGrob(
       x = grid::unit(0.5, "npc"),
       y = grid::unit(ys[[i]], "npc"),
       width = grid::unit(1 - inset * 2, "npc"),
-      height = grid::unit((1 - inset * 2) / n, "npc"),
+      height = grid::unit((1 - inset * 2) * row_compression / n, "npc"),
       gp = grid::gpar(fill = unname(colors[[rows[[i]]]]), col = border_color, lwd = 2)
     )
   })
@@ -29,9 +36,10 @@ make_bar_grob <- function(rows, colors, border_color, inset = 0) {
 }
 
 make_statistics_grob <- function(data, rows, row_col, estimate_col, lower_col, upper_col,
-                                 digits, formatter, fontsize, family, color, show_values) {
+                                 digits, formatter, fontsize, family, color, show_values,
+                                 row_compression = 1) {
   n <- length(rows)
-  ys <- (rev(seq_len(n)) - 0.5) / n
+  ys <- unname(row_grob_positions(rows, row_compression))
   children <- lapply(seq_along(rows), function(i) {
     row_data <- data[data[[row_col]] == rows[[i]], , drop = FALSE]
     if (!show_values || !nrow(row_data)) return(NULL)
@@ -60,10 +68,12 @@ panel_plot <- function(data, rows, row_col, estimate_col, lower_col, upper_col,
                        reference, x_limits, x_breaks, x_labels, show_ci, point_size,
                        ci_linewidth, cap_width, panel_theme, panel_border, grid_color,
                        axis_color, base_size, base_family, row_colors, panel_border_width,
-                       axis_tick_width, axis_fontsize, axis_tick_length) {
+                       axis_tick_width, axis_fontsize, axis_tick_length, row_compression = 1) {
   data[[row_col]] <- factor(data[[row_col]], levels = rev(rows))
+  row_y <- row_grob_positions(rows, row_compression)
+  data$.ggforestgrid_y <- unname(row_y[as.character(data[[row_col]])] * length(rows) + 0.5)
   has_ci <- !is.na(data[[lower_col]]) & !is.na(data[[upper_col]])
-  p <- ggplot2::ggplot(data, ggplot2::aes(x = .data[[estimate_col]], y = .data[[row_col]])) +
+  p <- ggplot2::ggplot(data, ggplot2::aes(x = .data[[estimate_col]], y = .data$.ggforestgrid_y)) +
     ggplot2::geom_vline(xintercept = reference, linetype = "dotted", linewidth = 0.65, colour = "#222222") +
     ggplot2::geom_point(ggplot2::aes(colour = .data[[row_col]]), size = point_size, show.legend = FALSE, na.rm = TRUE)
   if (show_ci && any(has_ci)) {
@@ -73,7 +83,7 @@ panel_plot <- function(data, rows, row_col, estimate_col, lower_col, upper_col,
         data = ci_data,
         ggplot2::aes(
           xmin = .data[[lower_col]], xmax = .data[[upper_col]],
-          y = .data[[row_col]], colour = .data[[row_col]]
+          y = .data$.ggforestgrid_y, colour = .data[[row_col]]
         ),
         width = cap_width,
         orientation = "y",
@@ -84,7 +94,7 @@ panel_plot <- function(data, rows, row_col, estimate_col, lower_col, upper_col,
       )
   }
   p <- p + ggplot2::scale_colour_manual(values = stats::setNames(unname(row_colors[rev(rows)]), rev(rows)), limits = rev(rows), drop = FALSE) +
-    ggplot2::scale_y_discrete(drop = FALSE, limits = rev(rows)) +
+    ggplot2::scale_y_continuous(limits = c(0.5, length(rows) + 0.5), breaks = NULL, expand = c(0, 0)) +
     ggplot2::labs(x = NULL, y = NULL) +
     ggplot2::theme_minimal(base_size = base_size, base_family = base_family) +
     ggplot2::theme(
